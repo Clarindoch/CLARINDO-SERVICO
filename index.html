@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0d9488">
-<title>Meus Treinos</title>
+<title>Treino do Clarindo</title>
 <style>
   * { box-sizing: border-box; }
   :root{
@@ -29,27 +29,32 @@
   }
   body{ padding-bottom: 84px; }
   input, textarea, button { font-family: inherit; font-size: 16px; }
+  .topo-fixo{ position: sticky; top:0; z-index: 20; }
   header{
-    position: sticky; top:0; z-index: 20;
     background: var(--accent);
     color: #fff;
-    padding: 14px 16px 10px;
+    padding: 10px 14px 8px;
   }
-  header h1{ margin:0 0 10px; font-size: 1.25rem; display:flex; align-items:center; gap:8px; }
-  .header-actions{ display:flex; gap:8px; }
-  .header-actions button{
-    flex: 1;
-    background: rgba(255,255,255,0.18);
-    border: 1px solid rgba(255,255,255,0.35);
-    color:#fff; padding:8px 10px; border-radius: 10px; cursor:pointer;
+  .header-top{ display:flex; align-items:center; gap:8px; }
+  header h1{ margin:0; font-size: 1.05rem; line-height:1.25; flex:1; font-weight:700; }
+  .btn-icon-header{
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+    color:#fff; width:36px; height:36px; border-radius: 10px; cursor:pointer; font-size:1.05rem; flex:0 0 auto;
   }
-  .header-actions button:active{ background: rgba(255,255,255,0.32); }
+  .btn-icon-header:active{ background: rgba(255,255,255,0.32); }
+  .sync-status-line{ margin-top:6px; font-size:0.74rem; color: rgba(255,255,255,0.9); }
+
+  .modo-switch{ display:flex; gap:8px; padding:10px 12px; background: var(--bg); }
+  .modo-btn{
+    flex:1; background: var(--card); border:1px solid var(--border); border-radius:10px;
+    padding:10px 6px; font-weight:700; font-size:0.86rem; cursor:pointer; color: var(--text-dim);
+  }
+  .modo-btn.active{ background: var(--accent); color:#fff; border-color: var(--accent); }
 
   #tabsDias{
-    position: sticky; top: 78px; z-index: 19;
     display:flex; gap:8px; overflow-x:auto;
     background: var(--bg);
-    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    padding: 0 12px 10px; border-bottom: 1px solid var(--border);
     -webkit-overflow-scrolling: touch;
   }
   #tabsDias::-webkit-scrollbar{ display:none; }
@@ -57,43 +62,56 @@
     flex: 0 0 auto;
     background: var(--card); color: var(--text);
     border: 1px solid var(--border); border-radius: 999px;
-    padding: 8px 16px; cursor:pointer; white-space:nowrap;
+    padding: 7px 14px; cursor:pointer; white-space:nowrap; font-size:0.9rem;
   }
   .tab.active{ background: var(--accent); color:#fff; border-color: var(--accent); font-weight:600; }
   .tab-add{ font-weight:700; color: var(--accent); border-color: var(--accent); }
 
-  main{ padding: 14px 12px 12px; max-width: 640px; margin: 0 auto; }
+  main{ padding: 10px 10px 12px; max-width: 640px; margin: 0 auto; }
 
-  .dia-header{ display:flex; align-items:center; gap:10px; margin: 4px 0 14px; }
+  .dia-header{ display:flex; align-items:center; gap:8px; margin: 2px 0 10px; }
   .dia-nome-input{
-    flex:1; border:none; background:transparent; font-size:1.15rem; font-weight:700;
+    flex:1; border:none; background:transparent; font-size:1.05rem; font-weight:700;
     padding:6px 4px; border-bottom: 2px solid transparent;
   }
   .dia-nome-input:focus{ outline:none; border-bottom-color: var(--accent); }
 
   .btn-icon{
-    background:none; border:none; font-size:1.1rem; padding:6px; cursor:pointer; border-radius:8px; line-height:1;
+    background:none; border:none; font-size:1.05rem; padding:6px; cursor:pointer; border-radius:8px; line-height:1;
   }
   .btn-icon:active{ background: var(--border); }
 
-  .vazio{ color: var(--text-dim); text-align:center; padding: 30px 10px; }
+  .vazio{ color: var(--text-dim); text-align:center; padding: 26px 10px; font-size:0.9rem; }
 
   .btn-add-exercicio{
-    display:block; width:100%; margin-top: 6px;
+    display:block; width:100%; margin-top: 4px;
     background: var(--accent-bg); color: var(--accent-dark);
     border: 1px dashed var(--accent); border-radius: var(--radius);
-    padding: 12px; font-weight:600; cursor:pointer;
+    padding: 11px; font-weight:600; cursor:pointer; font-size:0.92rem;
   }
   .btn-add-exercicio:active{ background: #a7f3d0; }
 
+  /* --- cartão de exercício: compacto por padrão, expande ao tocar --- */
   .exercicio-card{
-    background: var(--card); border-radius: var(--radius);
-    padding: 12px; margin-bottom: 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    background: var(--card); border-radius: 12px;
+    padding: 8px 10px; margin-bottom: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.07);
   }
+  .exercicio-header{ display:flex; align-items:center; gap:10px; cursor:pointer; padding:2px 0; }
+  .thumb-mini{
+    flex:0 0 40px; width:40px; height:40px; border-radius:8px; overflow:hidden;
+    background:#f0f1f3; display:flex; align-items:center; justify-content:center; font-size:1.05rem;
+  }
+  .thumb-mini img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .header-texto{ flex:1; min-width:0; }
+  .header-nome{ font-weight:600; font-size:0.94rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .header-subtitulo{ font-size:0.76rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chevron{ color:var(--text-dim); font-size:0.95rem; flex:0 0 auto; }
+
+  .exercicio-detalhes{ margin-top:10px; border-top:1px solid var(--border); padding-top:10px; }
   .exercicio-topo{ display:flex; gap:10px; }
   .imagem-wrap{
-    flex: 0 0 72px; width:72px; height:72px; border-radius: 10px; overflow:hidden;
+    flex: 0 0 84px; width:84px; height:84px; border-radius: 10px; overflow:hidden;
     background: #f0f1f3; border: 1px solid var(--border);
     display:flex; align-items:center; justify-content:center;
     position: relative; cursor:pointer;
@@ -106,8 +124,7 @@
     background: rgba(0,0,0,0.6); color:#fff; border:none; font-size:0.7rem; cursor:pointer;
     display:flex; align-items:center; justify-content:center; padding:0;
   }
-  .exercicio-info{ flex:1; display:flex; flex-direction:column; gap:4px; min-width:0; }
-  .exercicio-info{ flex-direction:row; align-items:flex-start; gap:6px; }
+  .exercicio-info{ flex:1; display:flex; flex-direction:row; align-items:flex-start; gap:6px; min-width:0; }
   .exercicio-nome{
     flex:1; border:none; border-bottom: 2px solid var(--border); background:transparent;
     padding: 6px 2px; font-weight:600; font-size:1rem; min-width:0;
@@ -142,7 +159,7 @@
 
   .series-controles{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; }
   .btn-serie{
-    background:#f0f1f3; border:1px solid var(--border); border-radius:8px; padding:6px 12px; cursor:pointer;
+    background:#f0f1f3; border:1px solid var(--border); border-radius:8px; padding:6px 12px; cursor:pointer; font-size:0.85rem;
   }
   .btn-serie:disabled{ opacity:0.4; }
   .series-count{ font-size:0.82rem; color:var(--text-dim); }
@@ -160,35 +177,168 @@
     position: fixed; left:50%; bottom: 90px; transform: translate(-50%, 20px);
     background: #1a1d23; color:#fff; padding:10px 16px; border-radius: 999px;
     font-size:0.9rem; opacity:0; pointer-events:none; transition: all .25s ease;
-    z-index: 30; white-space: nowrap;
+    z-index: 40; white-space: nowrap; max-width: 88vw; overflow:hidden; text-overflow:ellipsis;
   }
   #toast.show{ opacity:1; transform: translate(-50%, 0); }
 
-  footer{ text-align:center; color: var(--text-dim); font-size:0.78rem; padding: 10px 20px 4px; }
+  footer{ text-align:center; color: var(--text-dim); font-size:0.76rem; padding: 8px 20px 4px; }
+
+  /* --- modo treino: fichinha simples e limpa --- */
+  .ficha-titulo{ font-size:1.1rem; font-weight:700; margin: 6px 2px 12px; }
+  .ficha-card{
+    background: var(--card); border-radius: 12px; padding: 12px;
+    margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.07);
+  }
+  .ficha-topo{ display:flex; gap:12px; }
+  .ficha-imagem{
+    flex:0 0 92px; width:92px; height:92px; border-radius:10px; overflow:hidden;
+    background:#f0f1f3; display:flex; align-items:center; justify-content:center; font-size:1.6rem;
+  }
+  .ficha-imagem.clicavel{ cursor: zoom-in; }
+  .ficha-imagem img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .ficha-info{ flex:1; min-width:0; }
+  .ficha-nome{ font-weight:700; font-size:1rem; margin-bottom:3px; }
+  .ficha-meta{ font-size:0.82rem; color: var(--accent-dark); font-weight:700; margin-bottom:4px; }
+  .ficha-obs{ font-size:0.82rem; color: var(--text-dim); margin-bottom:4px; }
+
+  /* --- visor de imagem grande --- */
+  .lightbox-backdrop{
+    position:fixed; inset:0; background: rgba(0,0,0,0.92); z-index: 60;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .lightbox-backdrop[hidden]{ display:none; }
+  .lightbox-backdrop img{ max-width:92vw; max-height:85vh; object-fit:contain; border-radius:8px; }
+  .lightbox-fechar{
+    position:fixed; top: calc(14px + env(safe-area-inset-top)); right:14px;
+    width:40px; height:40px; border-radius:50%; background: rgba(255,255,255,0.15);
+    color:#fff; border:1px solid rgba(255,255,255,0.4); font-size:1.1rem; cursor:pointer;
+  }
+
+  /* --- modal de configurações --- */
+  .modal-backdrop{
+    position:fixed; inset:0; background: rgba(0,0,0,0.5); z-index: 50;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .modal-backdrop[hidden]{ display:none; }
+  .modal-panel{
+    background:#fff; width:100%; max-width:520px; max-height:88vh; overflow-y:auto;
+    border-radius: 18px 18px 0 0; padding: 16px 18px calc(20px + env(safe-area-inset-bottom));
+  }
+  .modal-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .modal-header h2{ margin:0; font-size:1.1rem; }
+  .modal-body section{ margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+  .modal-body section:first-child{ margin-top:8px; padding-top:0; border-top:none; }
+  .modal-body h3{ margin:0 0 6px; font-size:0.95rem; }
+  .texto-dim{ color: var(--text-dim); font-size:0.84rem; margin: 4px 0 10px; }
+  .modal-body label{ display:block; font-size:0.8rem; color: var(--text-dim); margin: 10px 0 4px; }
+  .modal-body input[type=text], .modal-body input[type=password]{
+    width:100%; border:1px solid var(--border); border-radius:9px; padding:10px;
+  }
+  .btn-primario{
+    display:block; width:100%; margin-top:12px; background: var(--accent); color:#fff;
+    border:none; border-radius:10px; padding:11px; font-weight:700; cursor:pointer;
+  }
+  .btn-primario:active{ background: var(--accent-dark); }
+  .btn-secundario{
+    display:block; width:100%; margin-top:8px; background:#fff; color: var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px; font-weight:600; cursor:pointer;
+  }
+  .btn-secundario:active{ background:#f0f1f3; }
+  .ajuda{ margin-top:12px; font-size:0.83rem; color: var(--text-dim); }
+  .ajuda summary{ cursor:pointer; color: var(--accent-dark); font-weight:600; }
+  .ajuda ol{ padding-left: 18px; margin: 8px 0 0; }
+  .ajuda li{ margin-bottom:6px; }
+  .copia-id{ display:flex; align-items:center; gap:8px; background:#f8f8f9; border-radius:8px; padding:8px 10px; }
+  .copia-id code{ flex:1; min-width:0; overflow-x:auto; white-space:nowrap; font-size:0.8rem; }
 </style>
 </head>
 <body>
-  <header>
-    <h1>💪 Meus Treinos</h1>
-    <div class="header-actions">
-      <button id="btnExport">⬇️ Backup</button>
-      <button id="btnImport">⬆️ Restaurar</button>
-      <input type="file" id="importFile" accept="application/json" hidden>
-    </div>
-  </header>
+  <div class="topo-fixo">
+    <header>
+      <div class="header-top">
+        <h1>💪 Treino do Clarindo — Personal Denis</h1>
+        <button id="btnAbrirConfig" class="btn-icon-header" title="Configurações">⚙️</button>
+      </div>
+      <div id="syncStatusLine" class="sync-status-line"></div>
+    </header>
 
-  <nav id="tabsDias"></nav>
+    <div class="modo-switch">
+      <button class="modo-btn" data-modo="montar">📝 Montar treino</button>
+      <button class="modo-btn" data-modo="treino">🏋️ Treino</button>
+    </div>
+
+    <nav id="tabsDias"></nav>
+  </div>
 
   <main id="conteudoDia"></main>
 
-  <footer>Seus treinos ficam salvos neste navegador/aparelho. Use "Backup" de vez em quando para não perder nada.</footer>
+  <footer>Toque na imagem de um exercício pra ver ela em tamanho grande.</footer>
 
   <button id="btnSalvarTreino">✅ Salvar treino de hoje</button>
+
+  <div id="lightbox" class="lightbox-backdrop" hidden>
+    <button id="btnFecharLightbox" class="lightbox-fechar">✕</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <div id="modalSync" class="modal-backdrop" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>⚙️ Configurações</h2>
+        <button id="btnFecharModal" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <section>
+          <h3>🔄 Sincronizar entre aparelhos</h3>
+          <p id="syncStatusDetalhe" class="texto-dim">Carregando...</p>
+
+          <div id="syncFormConectar">
+            <label for="inputToken">Token do GitHub</label>
+            <input type="password" id="inputToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+            <label for="inputGistId">ID de sincronização (deixe em branco no 1º aparelho)</label>
+            <input type="text" id="inputGistId" placeholder="opcional">
+            <button id="btnConectarSync" class="btn-primario">Conectar</button>
+            <details class="ajuda">
+              <summary>Como criar o token? (uma vez só)</summary>
+              <ol>
+                <li>No computador ou celular, logado na sua conta, abra <b>github.com/settings/tokens/new</b>.</li>
+                <li>Dê um nome pro token (ex: "meus treinos") e marque só a caixinha <b>gist</b>.</li>
+                <li>Clique em "Generate token" e copie o código gerado (começa com "ghp_").</li>
+                <li>Cole esse código no campo "Token" acima e toque em Conectar.</li>
+                <li>No 1º aparelho deixe o "ID de sincronização" vazio. Depois de conectar, copie o ID que vai aparecer aqui e cole nos outros aparelhos (com o mesmo token) pra eles se conectarem ao mesmo lugar.</li>
+              </ol>
+            </details>
+          </div>
+
+          <div id="syncInfoConectado" hidden>
+            <p>ID de sincronização deste treino:</p>
+            <div class="copia-id">
+              <code id="gistIdTexto"></code>
+              <button id="btnCopiarId" class="btn-serie">Copiar</button>
+            </div>
+            <button id="btnSincronizarAgora" class="btn-primario">🔄 Sincronizar agora</button>
+            <button id="btnDesconectarSync" class="btn-secundario">Desconectar este aparelho</button>
+          </div>
+        </section>
+
+        <section>
+          <h3>💾 Backup manual (arquivo)</h3>
+          <p class="texto-dim">Extra de segurança: baixa ou importa um arquivo com todos os treinos.</p>
+          <button id="btnExport" class="btn-secundario">⬇️ Baixar backup</button>
+          <button id="btnImport" class="btn-secundario">⬆️ Restaurar backup</button>
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </section>
+      </div>
+    </div>
+  </div>
 
 <script>
 (function(){
   "use strict";
   const STORAGE_KEY = "meusTreinosApp_v1";
+  const SYNC_KEY = "meusTreinosApp_syncConfig_v1";
+  const MODE_KEY = "meusTreinosApp_modo_v1";
+  const GIST_FILENAME = "meus-treinos-dados.json";
 
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 
@@ -198,6 +348,7 @@
     });
   }
 
+  // ---------- dados locais ----------
   function loadData(){
     try{
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -206,21 +357,48 @@
         if(parsed && Array.isArray(parsed.dias)) return parsed;
       }
     }catch(e){ console.error("Erro ao carregar dados salvos:", e); }
-    return { diaAtivoId: null, dias: [] };
+    return { diaAtivoId: null, dias: [], atualizadoEm: 0 };
   }
 
   let data = loadData();
+  let expandido = new Set(); // ids expandidos - não é salvo, some ao recarregar
+  let modoAtual = (function(){
+    try{
+      const m = localStorage.getItem(MODE_KEY);
+      return (m === "treino" || m === "montar") ? m : "montar";
+    }catch(e){ return "montar"; }
+  })();
+
+  function setModo(m){
+    modoAtual = m;
+    try{ localStorage.setItem(MODE_KEY, m); }catch(e){}
+    document.querySelectorAll(".modo-btn").forEach(function(b){
+      b.classList.toggle("active", b.dataset.modo === modoAtual);
+    });
+    renderConteudoDia();
+  }
+
+  function abrirLightbox(src){
+    if(!src) return;
+    document.getElementById("lightboxImg").src = src;
+    document.getElementById("lightbox").hidden = false;
+  }
+  function fecharLightbox(){
+    document.getElementById("lightbox").hidden = true;
+    document.getElementById("lightboxImg").src = "";
+  }
 
   function save(){
+    data.atualizadoEm = Date.now();
     try{
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }catch(e){
       console.error("Erro ao salvar:", e);
       toast("Não consegui salvar (armazenamento cheio?)");
     }
+    agendarSincronizacao();
   }
 
-  // Garante que sempre existe pelo menos um dia de treino
   if(data.dias.length === 0){
     const id = uid();
     data.dias.push({ id: id, nome: "Treino A", exercicios: [] });
@@ -229,7 +407,7 @@
   if(!data.dias.find(function(d){ return d.id === data.diaAtivoId; })){
     data.diaAtivoId = data.dias[0].id;
   }
-  save();
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
 
   function getDiaAtivo(){
     return data.dias.find(function(d){ return d.id === data.diaAtivoId; });
@@ -245,9 +423,190 @@
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(t._timer);
-    t._timer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+    t._timer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
   }
 
+  // ---------- sincronização via GitHub Gist ----------
+  function getSyncConfig(){
+    try{
+      const raw = localStorage.getItem(SYNC_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+  function saveSyncConfig(cfg){
+    try{ localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); }catch(e){}
+  }
+  function clearSyncConfig(){
+    localStorage.removeItem(SYNC_KEY);
+  }
+
+  let syncTimer = null;
+  function agendarSincronizacao(){
+    const cfg = getSyncConfig();
+    if(!cfg || !cfg.token || !cfg.gistId) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){ sincronizarAgora(false); }, 1500);
+  }
+
+  async function pushToGist(cfg){
+    cfg = cfg || getSyncConfig();
+    if(!cfg || !cfg.token) throw new Error("sem token");
+    const body = { files: {} };
+    body.files[GIST_FILENAME] = { content: JSON.stringify(data) };
+    let url = "https://api.github.com/gists";
+    let method = "POST";
+    if(cfg.gistId){ url += "/" + cfg.gistId; method = "PATCH"; }
+    else { body.description = "Dados do app Treino do Clarindo (não apague)"; body.public = false; }
+    const resp = await fetch(url, {
+      method: method,
+      headers: {
+        "Authorization": "token " + cfg.token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+    if(!resp.ok){ throw new Error("Falha ao salvar na nuvem (HTTP " + resp.status + ")"); }
+    const json = await resp.json();
+    if(!cfg.gistId){ cfg.gistId = json.id; }
+    cfg.ultimaSincronizacao = Date.now();
+    saveSyncConfig(cfg);
+    return json;
+  }
+
+  async function pullFromGist(cfg){
+    cfg = cfg || getSyncConfig();
+    if(!cfg || !cfg.token || !cfg.gistId) return null;
+    const resp = await fetch("https://api.github.com/gists/" + cfg.gistId, {
+      headers: { "Authorization": "token " + cfg.token, "Accept": "application/vnd.github+json" }
+    });
+    if(!resp.ok){ throw new Error("Falha ao ler a nuvem (HTTP " + resp.status + ")"); }
+    const json = await resp.json();
+    const file = json.files && json.files[GIST_FILENAME];
+    if(!file) return null;
+    if(file.truncated && file.raw_url){
+      const rawResp = await fetch(file.raw_url);
+      if(rawResp.ok){ return JSON.parse(await rawResp.text()); }
+    }
+    return JSON.parse(file.content);
+  }
+
+  function setSyncStatusUI(state, detalhe){
+    const el = document.getElementById("syncStatusLine");
+    if(!el) return;
+    const cfg = getSyncConfig();
+    if(!cfg || !cfg.token){
+      el.textContent = "⚪ Sincronização desligada — toque em ⚙️ para ligar";
+      return;
+    }
+    if(state === "sincronizando"){ el.textContent = "🔄 Sincronizando..."; return; }
+    if(state === "erro"){ el.textContent = "🔴 " + (detalhe || "Erro ao sincronizar"); return; }
+    if(cfg.ultimaSincronizacao){
+      const hora = new Date(cfg.ultimaSincronizacao).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+      el.textContent = "🟢 Sincronizado às " + hora;
+    } else {
+      el.textContent = "🟡 Conectado — ainda não sincronizado";
+    }
+  }
+
+  async function sincronizarAgora(mostrarToast){
+    const cfg = getSyncConfig();
+    if(!cfg || !cfg.token){ return; }
+    setSyncStatusUI("sincronizando");
+    try{
+      if(!cfg.gistId){
+        await pushToGist(cfg);
+        setSyncStatusUI();
+        if(mostrarToast) toast("Sincronização criada! ✅");
+      } else {
+        const remote = await pullFromGist(cfg);
+        if(remote && Array.isArray(remote.dias)){
+          const remoteTime = remote.atualizadoEm || 0;
+          const localTime = data.atualizadoEm || 0;
+          if(remoteTime > localTime){
+            data = remote;
+            if(!data.dias.length){
+              const id = uid();
+              data.dias.push({ id: id, nome: "Treino A", exercicios: [] });
+              data.diaAtivoId = id;
+            }
+            if(!data.dias.find(function(d){ return d.id === data.diaAtivoId; })){
+              data.diaAtivoId = data.dias[0].id;
+            }
+            try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+            expandido.clear();
+            renderAll();
+            if(mostrarToast) toast("Sincronizado — dados atualizados! 🔄");
+          } else if(localTime > remoteTime){
+            await pushToGist(cfg);
+            if(mostrarToast) toast("Sincronizado! ✅");
+          } else {
+            if(mostrarToast) toast("Já estava tudo sincronizado.");
+          }
+        } else {
+          await pushToGist(cfg);
+          if(mostrarToast) toast("Sincronizado! ✅");
+        }
+        setSyncStatusUI();
+      }
+    }catch(err){
+      console.error(err);
+      setSyncStatusUI("erro", "sem internet ou token inválido");
+      if(mostrarToast) toast("Não consegui sincronizar. Veja sua internet/token.");
+    }
+    atualizarPainelSync();
+  }
+
+  function atualizarPainelSync(){
+    const cfg = getSyncConfig();
+    const formConectar = document.getElementById("syncFormConectar");
+    const infoConectado = document.getElementById("syncInfoConectado");
+    const detalhe = document.getElementById("syncStatusDetalhe");
+    if(!formConectar) return;
+    if(cfg && cfg.token){
+      formConectar.hidden = true;
+      infoConectado.hidden = false;
+      document.getElementById("gistIdTexto").textContent = cfg.gistId || "(criando...)";
+      detalhe.textContent = cfg.ultimaSincronizacao
+        ? "Última sincronização: " + new Date(cfg.ultimaSincronizacao).toLocaleString("pt-BR")
+        : "Conectado. Toque em \"Sincronizar agora\".";
+    } else {
+      formConectar.hidden = false;
+      infoConectado.hidden = true;
+      detalhe.textContent = "Ainda não configurado neste aparelho.";
+    }
+  }
+
+  async function conectarSync(){
+    const token = document.getElementById("inputToken").value.trim();
+    const gistId = document.getElementById("inputGistId").value.trim();
+    if(!token){ alert("Cole o token do GitHub primeiro."); return; }
+    saveSyncConfig({ token: token, gistId: gistId || null, ultimaSincronizacao: null });
+    document.getElementById("inputToken").value = "";
+    toast("Conectando...");
+    await sincronizarAgora(true);
+  }
+
+  function desconectarSync(){
+    if(confirm("Isso só desconecta este aparelho. Os dados continuam salvos na nuvem e aqui neste aparelho — só para de sincronizar sozinho. Continuar?")){
+      clearSyncConfig();
+      atualizarPainelSync();
+      setSyncStatusUI();
+      toast("Desconectado.");
+    }
+  }
+
+  function copiarGistId(){
+    const cfg = getSyncConfig();
+    if(!cfg || !cfg.gistId) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(cfg.gistId).then(function(){ toast("ID copiado!"); }, function(){ toast("Não consegui copiar."); });
+    } else {
+      toast("Copie manualmente: " + cfg.gistId);
+    }
+  }
+
+  // ---------- interface: abas de dia ----------
   function novoDia(){
     const sugestao = "Treino " + String.fromCharCode(65 + data.dias.length);
     const nome = prompt("Nome do novo treino (ex: Treino C, Pernas, Cardio...):", sugestao);
@@ -268,6 +627,7 @@
       btn.textContent = dia.nome || "Treino";
       btn.addEventListener("click", function(){
         data.diaAtivoId = dia.id;
+        expandido.clear();
         save();
         renderAll();
       });
@@ -281,6 +641,7 @@
     nav.appendChild(addBtn);
   }
 
+  // ---------- interface: exercícios ----------
   function processarImagem(file, ex){
     if(!file || file.type.indexOf("image/") !== 0){ return; }
     const leitor = new FileReader();
@@ -313,21 +674,185 @@
   function addExercicio(){
     const dia = getDiaAtivo();
     if(!dia) return;
-    dia.exercicios.push({
+    const novoEx = {
       id: uid(),
       nome: "Novo exercício",
       imagem: "",
       observacoes: "",
       seriesAtuais: [{peso:"",reps:""},{peso:"",reps:""},{peso:"",reps:""}],
       ultimoTreino: null
-    });
+    };
+    dia.exercicios.push(novoEx);
+    expandido.add(novoEx.id); // abre grande pra preencher execução
     save();
+    renderConteudoDia();
+  }
+
+  function toggleExpand(id){
+    if(expandido.has(id)) expandido.delete(id); else expandido.add(id);
     renderConteudoDia();
   }
 
   function criarCardExercicio(dia, ex){
     const card = document.createElement("div");
     card.className = "exercicio-card";
+    const isExpanded = expandido.has(ex.id);
+
+    const ultimoTexto = ex.ultimoTreino
+      ? ex.ultimoTreino.data + ": " + ex.ultimoTreino.series.map(function(s){
+          return (s.peso || "?") + "kg×" + (s.reps || "?");
+        }).join(", ")
+      : "Nenhum registro ainda";
+
+    const subtitulo = ex.seriesAtuais.length + " séries" + (ex.ultimoTreino ? " · Último: " + ultimoTexto : "");
+
+    const thumbHtml = ex.imagem ? '<img src="' + ex.imagem + '" alt="">' : "🏋️";
+
+    let html = '<div class="exercicio-header">'
+      + '<div class="thumb-mini">' + thumbHtml + '</div>'
+      + '<div class="header-texto">'
+        + '<div class="header-nome">' + escapeHtml(ex.nome) + '</div>'
+        + '<div class="header-subtitulo">' + escapeHtml(subtitulo) + '</div>'
+      + '</div>'
+      + '<span class="chevron">' + (isExpanded ? "▾" : "▸") + '</span>'
+    + '</div>';
+
+    if(isExpanded){
+      const seriesRows = ex.seriesAtuais.map(function(s, i){
+        return '<div class="serie-row">'
+          + '<span class="serie-num">' + (i+1) + '</span>'
+          + '<input type="number" inputmode="decimal" step="0.5" min="0" class="serie-peso" placeholder="kg" value="' + escapeHtml(s.peso || "") + '" data-idx="' + i + '">'
+          + '<span class="serie-x">×</span>'
+          + '<input type="number" inputmode="numeric" min="0" class="serie-reps" placeholder="reps" value="' + escapeHtml(s.reps || "") + '" data-idx="' + i + '">'
+          + '</div>';
+      }).join("");
+
+      html += '<div class="exercicio-detalhes">'
+        + '<div class="exercicio-topo">'
+          + '<div class="imagem-wrap" tabindex="0" title="Toque para enviar, ou cole uma imagem copiada (Ctrl+V)">'
+            + (ex.imagem
+                ? '<img src="' + ex.imagem + '" alt="">'
+                : '<div class="imagem-placeholder">📷<br><span>Colar ou enviar imagem</span></div>')
+            + '<input type="file" accept="image/*" class="file-imagem" hidden>'
+            + (ex.imagem ? '<button class="btn-remover-imagem" title="Remover imagem">✕</button>' : '')
+          + '</div>'
+          + '<div class="exercicio-info">'
+            + '<input type="text" class="exercicio-nome" value="' + escapeHtml(ex.nome) + '" placeholder="Nome do exercício">'
+            + '<button class="btn-icon btn-excluir-exercicio" title="Excluir exercício">🗑️</button>'
+          + '</div>'
+        + '</div>'
+        + '<textarea class="exercicio-obs" placeholder="Observações do personal (execução, dicas, etc.)">' + escapeHtml(ex.observacoes || "") + '</textarea>'
+        + '<div class="ultimo-treino">Último treino: <strong>' + escapeHtml(ultimoTexto) + '</strong></div>'
+        + '<div class="hoje-label">Hoje</div>'
+        + '<div class="series-lista">' + seriesRows + '</div>'
+        + '<div class="series-controles">'
+          + '<button class="btn-serie btn-menos-serie"' + (ex.seriesAtuais.length <= 1 ? " disabled" : "") + '>− série</button>'
+          + '<span class="series-count">' + ex.seriesAtuais.length + ' séries</span>'
+          + '<button class="btn-serie btn-mais-serie">+ série</button>'
+        + '</div>'
+      + '</div>';
+    }
+
+    card.innerHTML = html;
+
+    card.querySelector(".exercicio-header").addEventListener("click", function(){
+      toggleExpand(ex.id);
+    });
+
+    if(isExpanded){
+      const imgWrap = card.querySelector(".imagem-wrap");
+      const fileInput = card.querySelector(".file-imagem");
+      imgWrap.addEventListener("click", function(e){
+        e.stopPropagation();
+        if(e.target.classList.contains("btn-remover-imagem")) return;
+        fileInput.click();
+      });
+      fileInput.addEventListener("click", function(e){ e.stopPropagation(); });
+      fileInput.addEventListener("change", function(){
+        if(fileInput.files[0]) processarImagem(fileInput.files[0], ex);
+      });
+      imgWrap.addEventListener("paste", function(e){
+        const items = e.clipboardData && e.clipboardData.items;
+        if(!items) return;
+        for(let i=0; i<items.length; i++){
+          const item = items[i];
+          if(item.type.indexOf("image/") === 0){
+            const blob = item.getAsFile();
+            if(blob) processarImagem(blob, ex);
+            e.preventDefault();
+            break;
+          }
+        }
+      });
+      const btnRemoverImg = card.querySelector(".btn-remover-imagem");
+      if(btnRemoverImg){
+        btnRemoverImg.addEventListener("click", function(e){
+          e.stopPropagation();
+          ex.imagem = "";
+          save();
+          renderConteudoDia();
+        });
+      }
+
+      const inputNome = card.querySelector(".exercicio-nome");
+      inputNome.addEventListener("click", function(e){ e.stopPropagation(); });
+      inputNome.addEventListener("input", function(e){
+        ex.nome = e.target.value;
+        const label = card.querySelector(".header-nome");
+        if(label) label.textContent = e.target.value;
+        save();
+      });
+      const obsInput = card.querySelector(".exercicio-obs");
+      obsInput.addEventListener("click", function(e){ e.stopPropagation(); });
+      obsInput.addEventListener("input", function(e){
+        ex.observacoes = e.target.value;
+        save();
+      });
+      card.querySelector(".btn-excluir-exercicio").addEventListener("click", function(e){
+        e.stopPropagation();
+        if(confirm('Excluir o exercício "' + ex.nome + '"?')){
+          dia.exercicios = dia.exercicios.filter(function(x){ return x.id !== ex.id; });
+          expandido.delete(ex.id);
+          save();
+          renderConteudoDia();
+        }
+      });
+      card.querySelectorAll(".serie-peso").forEach(function(inp){
+        inp.addEventListener("click", function(e){ e.stopPropagation(); });
+        inp.addEventListener("input", function(e){
+          ex.seriesAtuais[+e.target.dataset.idx].peso = e.target.value;
+          save();
+        });
+      });
+      card.querySelectorAll(".serie-reps").forEach(function(inp){
+        inp.addEventListener("click", function(e){ e.stopPropagation(); });
+        inp.addEventListener("input", function(e){
+          ex.seriesAtuais[+e.target.dataset.idx].reps = e.target.value;
+          save();
+        });
+      });
+      card.querySelector(".btn-mais-serie").addEventListener("click", function(e){
+        e.stopPropagation();
+        ex.seriesAtuais.push({peso:"",reps:""});
+        save();
+        renderConteudoDia();
+      });
+      card.querySelector(".btn-menos-serie").addEventListener("click", function(e){
+        e.stopPropagation();
+        if(ex.seriesAtuais.length > 1){
+          ex.seriesAtuais.pop();
+          save();
+          renderConteudoDia();
+        }
+      });
+    }
+
+    return card;
+  }
+
+  function criarFichaExercicio(ex){
+    const card = document.createElement("div");
+    card.className = "ficha-card";
 
     const ultimoTexto = ex.ultimoTreino
       ? ex.ultimoTreino.data + ": " + ex.ultimoTreino.series.map(function(s){
@@ -345,78 +870,25 @@
     }).join("");
 
     card.innerHTML =
-      '<div class="exercicio-topo">'
-        + '<div class="imagem-wrap" tabindex="0" title="Toque para enviar, ou cole uma imagem copiada (Ctrl+V)">'
-          + (ex.imagem
-              ? '<img src="' + ex.imagem + '" alt="">'
-              : '<div class="imagem-placeholder">📷<br><span>Colar ou enviar imagem</span></div>')
-          + '<input type="file" accept="image/*" class="file-imagem" hidden>'
-          + (ex.imagem ? '<button class="btn-remover-imagem" title="Remover imagem">✕</button>' : '')
+      '<div class="ficha-topo">'
+        + '<div class="ficha-imagem' + (ex.imagem ? ' clicavel' : '') + '">'
+          + (ex.imagem ? '<img src="' + ex.imagem + '" alt="">' : '🏋️')
         + '</div>'
-        + '<div class="exercicio-info">'
-          + '<input type="text" class="exercicio-nome" value="' + escapeHtml(ex.nome) + '" placeholder="Nome do exercício">'
-          + '<button class="btn-icon btn-excluir-exercicio" title="Excluir exercício">🗑️</button>'
+        + '<div class="ficha-info">'
+          + '<div class="ficha-nome">' + escapeHtml(ex.nome) + '</div>'
+          + '<div class="ficha-meta">' + ex.seriesAtuais.length + ' séries</div>'
+          + (ex.observacoes ? '<div class="ficha-obs">' + escapeHtml(ex.observacoes) + '</div>' : '')
         + '</div>'
       + '</div>'
-      + '<textarea class="exercicio-obs" placeholder="Observações do personal (execução, dicas, etc.)">' + escapeHtml(ex.observacoes || "") + '</textarea>'
       + '<div class="ultimo-treino">Último treino: <strong>' + escapeHtml(ultimoTexto) + '</strong></div>'
       + '<div class="hoje-label">Hoje</div>'
-      + '<div class="series-lista">' + seriesRows + '</div>'
-      + '<div class="series-controles">'
-        + '<button class="btn-serie btn-menos-serie"' + (ex.seriesAtuais.length <= 1 ? " disabled" : "") + '>− série</button>'
-        + '<span class="series-count">' + ex.seriesAtuais.length + ' séries</span>'
-        + '<button class="btn-serie btn-mais-serie">+ série</button>'
-      + '</div>';
+      + '<div class="series-lista">' + seriesRows + '</div>';
 
-    // imagem: enviar arquivo
-    const imgWrap = card.querySelector(".imagem-wrap");
-    const fileInput = card.querySelector(".file-imagem");
-    imgWrap.addEventListener("click", function(e){
-      if(e.target.classList.contains("btn-remover-imagem")) return;
-      fileInput.click();
-    });
-    fileInput.addEventListener("change", function(){
-      if(fileInput.files[0]) processarImagem(fileInput.files[0], ex);
-    });
-    // imagem: colar (Ctrl+V)
-    imgWrap.addEventListener("paste", function(e){
-      const items = e.clipboardData && e.clipboardData.items;
-      if(!items) return;
-      for(let i=0; i<items.length; i++){
-        const item = items[i];
-        if(item.type.indexOf("image/") === 0){
-          const blob = item.getAsFile();
-          if(blob) processarImagem(blob, ex);
-          e.preventDefault();
-          break;
-        }
-      }
-    });
-    const btnRemoverImg = card.querySelector(".btn-remover-imagem");
-    if(btnRemoverImg){
-      btnRemoverImg.addEventListener("click", function(e){
-        e.stopPropagation();
-        ex.imagem = "";
-        save();
-        renderConteudoDia();
+    if(ex.imagem){
+      card.querySelector(".ficha-imagem").addEventListener("click", function(){
+        abrirLightbox(ex.imagem);
       });
     }
-
-    card.querySelector(".exercicio-nome").addEventListener("input", function(e){
-      ex.nome = e.target.value;
-      save();
-    });
-    card.querySelector(".exercicio-obs").addEventListener("input", function(e){
-      ex.observacoes = e.target.value;
-      save();
-    });
-    card.querySelector(".btn-excluir-exercicio").addEventListener("click", function(){
-      if(confirm('Excluir o exercício "' + ex.nome + '"?')){
-        dia.exercicios = dia.exercicios.filter(function(x){ return x.id !== ex.id; });
-        save();
-        renderConteudoDia();
-      }
-    });
     card.querySelectorAll(".serie-peso").forEach(function(inp){
       inp.addEventListener("input", function(e){
         ex.seriesAtuais[+e.target.dataset.idx].peso = e.target.value;
@@ -429,27 +901,11 @@
         save();
       });
     });
-    card.querySelector(".btn-mais-serie").addEventListener("click", function(){
-      ex.seriesAtuais.push({peso:"",reps:""});
-      save();
-      renderConteudoDia();
-    });
-    card.querySelector(".btn-menos-serie").addEventListener("click", function(){
-      if(ex.seriesAtuais.length > 1){
-        ex.seriesAtuais.pop();
-        save();
-        renderConteudoDia();
-      }
-    });
 
     return card;
   }
 
-  function renderConteudoDia(){
-    const dia = getDiaAtivo();
-    const main = document.getElementById("conteudoDia");
-    if(!dia){ main.innerHTML = "<p class=\"vazio\">Nenhum treino ainda.</p>"; return; }
-
+  function renderModoMontar(dia, main){
     main.innerHTML =
       '<div class="dia-header">'
         + '<input type="text" id="diaNomeInput" class="dia-nome-input" value="' + escapeHtml(dia.nome) + '">'
@@ -468,6 +924,7 @@
       if(confirm('Excluir "' + dia.nome + '" e todos os exercícios dele?')){
         data.dias = data.dias.filter(function(d){ return d.id !== dia.id; });
         data.diaAtivoId = data.dias[0].id;
+        expandido.clear();
         save();
         renderAll();
       }
@@ -481,6 +938,36 @@
       dia.exercicios.forEach(function(ex){
         lista.appendChild(criarCardExercicio(dia, ex));
       });
+    }
+  }
+
+  function renderModoTreino(dia, main){
+    main.innerHTML = '<div class="ficha-titulo">' + escapeHtml(dia.nome) + '</div><div id="listaFicha"></div>';
+    const lista = document.getElementById("listaFicha");
+    if(dia.exercicios.length === 0){
+      lista.innerHTML = '<p class="vazio">Nenhum exercício neste treino ainda.<br>Toque em "📝 Montar treino" pra adicionar.</p>';
+    } else {
+      dia.exercicios.forEach(function(ex){
+        lista.appendChild(criarFichaExercicio(ex));
+      });
+    }
+  }
+
+  function renderConteudoDia(){
+    const dia = getDiaAtivo();
+    const main = document.getElementById("conteudoDia");
+    const btnSalvar = document.getElementById("btnSalvarTreino");
+    if(!dia){
+      main.innerHTML = "<p class=\"vazio\">Nenhum treino ainda.</p>";
+      if(btnSalvar) btnSalvar.style.display = "none";
+      return;
+    }
+    if(modoAtual === "treino"){
+      if(btnSalvar) btnSalvar.style.display = "block";
+      renderModoTreino(dia, main);
+    } else {
+      if(btnSalvar) btnSalvar.style.display = "none";
+      renderModoMontar(dia, main);
     }
   }
 
@@ -506,10 +993,12 @@
       }
     });
     save();
+    expandido.clear(); // fecha tudo, fica pequenininho pra próxima olhada
     renderConteudoDia();
     toast(algumaCoisaPreenchida ? "Treino salvo! ✅" : "Preencha ao menos uma série antes de salvar.");
   }
 
+  // ---------- backup manual ----------
   function exportarBackup(){
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -534,6 +1023,7 @@
             if(!data.dias.find(function(d){ return d.id === data.diaAtivoId; })){
               data.diaAtivoId = data.dias[0].id;
             }
+            expandido.clear();
             save();
             renderAll();
             toast("Backup importado!");
@@ -548,9 +1038,40 @@
     leitor.readAsText(file);
   }
 
+  // ---------- inicialização ----------
   document.addEventListener("DOMContentLoaded", function(){
+    document.querySelectorAll(".modo-btn").forEach(function(b){
+      b.classList.toggle("active", b.dataset.modo === modoAtual);
+      b.addEventListener("click", function(){ setModo(b.dataset.modo); });
+    });
+
     renderAll();
+    setSyncStatusUI();
+    atualizarPainelSync();
+
     document.getElementById("btnSalvarTreino").addEventListener("click", salvarTreinoDoDia);
+
+    document.getElementById("btnFecharLightbox").addEventListener("click", fecharLightbox);
+    document.getElementById("lightbox").addEventListener("click", function(e){
+      if(e.target.id === "lightbox") fecharLightbox();
+    });
+
+    document.getElementById("btnAbrirConfig").addEventListener("click", function(){
+      atualizarPainelSync();
+      document.getElementById("modalSync").hidden = false;
+    });
+    document.getElementById("btnFecharModal").addEventListener("click", function(){
+      document.getElementById("modalSync").hidden = true;
+    });
+    document.getElementById("modalSync").addEventListener("click", function(e){
+      if(e.target.id === "modalSync") document.getElementById("modalSync").hidden = true;
+    });
+
+    document.getElementById("btnConectarSync").addEventListener("click", conectarSync);
+    document.getElementById("btnSincronizarAgora").addEventListener("click", function(){ sincronizarAgora(true); });
+    document.getElementById("btnDesconectarSync").addEventListener("click", desconectarSync);
+    document.getElementById("btnCopiarId").addEventListener("click", copiarGistId);
+
     document.getElementById("btnExport").addEventListener("click", exportarBackup);
     document.getElementById("btnImport").addEventListener("click", function(){
       document.getElementById("importFile").click();
@@ -559,6 +1080,12 @@
       if(e.target.files[0]) importarBackup(e.target.files[0]);
       e.target.value = "";
     });
+
+    window.addEventListener("online", function(){
+      if(getSyncConfig()) sincronizarAgora(false);
+    });
+
+    if(getSyncConfig()){ sincronizarAgora(false); }
   });
 })();
 </script>
