@@ -16,11 +16,11 @@ label{display:block;margin:8px 0 2px;font-size:12px;color:#555}#m input,#m selec
 #rel{display:none;position:fixed;inset:0;background:#fff;overflow:auto;padding:16px;z-index:10}#rel table{width:100%;border-collapse:collapse;margin:4px 0 12px}#rel td,#rel th{border:1px solid #bbb;padding:4px 6px;text-align:left;font-size:12px}#rel h3{margin:12px 0 0;padding:4px 8px}
 @media print{body>*:not(#rel){display:none!important}#rel{display:block;position:static;padding:0}.np{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<header><h1>Controle de Clientes — CTR</h1><button id="bo" title="Inverter a ordem">⇅</button><button id="bn">+ Novo</button><button id="br">Relatório</button><button id="bs">⚙</button><span id="st"></span><input id="q" type="search" placeholder="Buscar cliente…"></header>
+<header><h1>Controle de Clientes — CTR</h1><button id="bo" title="Inverter a ordem">⇅</button><button id="bn">+ Novo</button><button id="br">Relatório</button><button id="bs">⚙</button><span id="st"></span><input id="q" type="search" name="busca" autocomplete="off" placeholder="Buscar cliente…"></header>
 <div id="kpi"></div><div id="list"></div>
 <div id="m"><div><h3 id="mt">Serviço</h3><label>Cliente</label><input id="f0"><label>Processo</label><select id="f1"></select><label>Status do serviço</label><select id="f2"></select><label>Urgência / Atenção</label><select id="f3"></select><label>Observação</label><textarea id="f4" rows="3"></textarea>
 <button class="b2" id="ms" style="width:100%">Salvar</button><button class="b4" id="md" style="width:100%">Excluir</button><button class="b3" id="mc" style="width:100%">Cancelar</button></div></div>
-<div id="cf"><div><h3>Conexão</h3><label>Endereço do Google (URL do app da web)</label><input id="u"><label>Senha</label><input id="k" type="password"><button class="b2" id="cs" style="width:100%">Salvar e conectar</button></div></div>
+<div id="cf"><div><h3>Conexão</h3><label>Endereço do Google (URL do app da web)</label><input id="u" autocomplete="off"><label>Senha</label><input id="k" type="password" autocomplete="new-password"><button class="b2" id="cs" style="width:100%">Salvar e conectar</button></div></div>
 <div id="rel"></div>
 <script>
 const P=["","AUTORIZAÇÃO DE COMPRA","CR","CR RENOVAÇÃO","CRAF","CRAF RENOVAÇÃO","GUIA DE TRÁFEGO","TRANSFERÊNCIA SINARM-CAC","TRANSFERÊNCIA POSSE","POSSE","PORTE","MUDANÇA DE ENDEREÇO","MUDANÇA DE ENDEREÇO POSSE"],S=["","PROTOCOLAR","ANÁLISE","DEFERIDO","INDEFERIDO"],U=["","ATENÇÃO","URGÊNCIA"];
@@ -34,12 +34,12 @@ const opt=(L,x)=>L.map(o=>`<option${o==x?" selected":""}>${o}</option>`).join(""
 const $=id=>document.getElementById(id),show=(id,on)=>$(id).style.display=on?"flex":"none";
 function cache(){LS.ctr_cache=JSON.stringify(D)}
 async function call(b){const r=await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,...b})}),j=await r.json();if(j.error)throw j.error;return j}
-async function load(){if(!cfg.url){show("cf",1);return}st.textContent="Carregando…";try{const r=await fetch(cfg.url+"?key="+encodeURIComponent(cfg.key)),j=await r.json();if(j.error)throw j.error;D=j.rows;cache();st.textContent="Sincronizado ✓"}catch(e){st.textContent="⚠ Sem conexão — mostrando a última cópia ("+e+")"}R()}
+async function load(){if(!cfg.url){show("cf",1);return}st.textContent="Carregando…";try{const r=await fetch(cfg.url+"?key="+encodeURIComponent(cfg.key)),j=await r.json();if(j.error)throw j.error;D=j.rows;cache();st.textContent="Sincronizado ✓ — "+D.length+" serviços"+(D.length?"":" (planilha vazia: confira a aba Clientes)")}catch(e){st.textContent="⚠ Sem conexão — mostrando a última cópia ("+e+")"}R()}
 async function send(b){cache();R();st.textContent="Salvando…";try{await call(b);st.textContent="Salvo ✓"}catch(e){st.textContent="⚠ Não salvou ("+e+"). Toque em ⚙ ou recarregue."}}
 function R(){const n=k=>D.filter(v=>sec(v)==k).length;
  kpi.innerHTML=SC.map(k=>`<div class="k${F==k?" on":""}" data-f="${k}" style="background:${CO[k]}">${k}<b>${n(k)}</b></div>`).join("")+`<div class="k" style="background:#DCE6F1" data-f="">TOTAL<b>${D.length}</b></div>`;
  list.innerHTML=D.filter(v=>(!F||sec(v)==F)&&(!Q||v.cliente.toLowerCase().includes(Q))).sort((a,b)=>(INV?-1:1)*(ord(a)-ord(b))||a.cliente.localeCompare(b.cliente)).map(v=>
- `<div class="c" style="background:${CO[sec(v)]}" data-id="${v.id}"><h3>${esc(v.cliente)}</h3><p>${esc(v.processo)||"<i>sem processo</i>"}</p>${v.obs?`<p><small>${esc(v.obs)}</small></p>`:""}<div class="r"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="e">✎</button></div></div>`).join("")||"<p style='padding:12px'>Nada por aqui.</p>"}
+ `<div class="c" style="background:${CO[sec(v)]}" data-id="${v.id}"><h3>${esc(v.cliente)}</h3><p>${esc(v.processo)||"<i>sem processo</i>"}</p>${v.obs?`<p><small>${esc(v.obs)}</small></p>`:""}<div class="r"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="e">✎</button></div></div>`).join("")||"<p style='padding:12px'>Nada por aqui. <a href='#' onclick='clr();return false'>Limpar filtros</a></p>"}
 kpi.onclick=e=>{const k=e.target.closest(".k");if(k){F=k.dataset.f&&F!=k.dataset.f?k.dataset.f:null;R()}};
 q.oninput=()=>{Q=q.value.toLowerCase();R()};bo.onclick=()=>{INV=!INV;LS.ctr_inv=INV?1:0;R()};
 list.onchange=e=>{const c=e.target.closest(".c"),v=D.find(x=>x.id==c.dataset.id);v[e.target.dataset.k]=e.target.value;send({action:"save",row:v})};
@@ -55,5 +55,6 @@ br.onclick=()=>{const h=new Date().toLocaleDateString("pt-BR");let t=`*RELATÓRI
  x+=`<h3 style="background:${CO[s]}">${s} (${L.length})</h3><table><tr><th>Cliente</th><th>Processo</th><th>Status</th><th>Observação</th></tr>${L.map(v=>`<tr><td>${esc(v.cliente)}</td><td>${esc(v.processo)}</td><td>${esc(v.status)}</td><td>${esc(v.obs)}</td></tr>`).join("")}</table>`});
  window.RT=t;rel.innerHTML=x;rel.style.display="block"};
 function shr(){navigator.share?navigator.share({text:RT}).catch(()=>{}):navigator.clipboard.writeText(RT).then(()=>alert("Texto copiado. Cole no WhatsApp."))}
+function clr(){F=null;Q="";q.value="";R()}
 R();load();
 </script></body></html>
