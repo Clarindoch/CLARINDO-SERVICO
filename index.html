@@ -11,6 +11,9 @@ button{border:0;border-radius:6px;padding:7px 11px;background:#fff;color:#1F3A5F
 .c{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 5px;padding:6px 10px;border-left:6px solid;border-radius:8px;box-shadow:0 1px 2px #0002}
 .t{flex:1 1 220px;min-width:0}.t b{display:block;font-size:14px}.t span{font-size:12px;color:#444}
 .s{display:flex;gap:6px;flex:0 0 auto}.s select{width:118px;padding:6px;font-size:12px;border-radius:6px;border:1px solid #0003;background:#fff}.s .e{padding:6px 10px;background:#fff}
+#wk{display:none;position:fixed;inset:0;background:#eef1f5;z-index:8;flex-direction:column;overflow:auto}#wk .wh{background:#1F3A5F;color:#fff;padding:8px 12px;display:flex;gap:6px;align-items:center;position:sticky;top:0}#wk .wh b{flex:1}
+#wt{display:flex;gap:6px;padding:8px 10px;max-width:980px;margin:0 auto;width:100%}#wt button{flex:1;background:#fff;border:2px solid transparent}#wt .on{border-color:#1F3A5F;background:#DCE6F1}#wl{max-width:980px;margin:0 auto;width:100%;padding:2px 10px 50px}
+.c.dn{opacity:.5}.s .d{padding:6px 10px;background:#fff}
 @media(max-width:560px){.t,.s{flex:1 1 100%}.s select{flex:1;width:auto}}
 #m,#cf,#rm{display:none;position:fixed;inset:0;background:#0008;z-index:9;align-items:flex-end;justify-content:center}
 #m>div,#cf>div,#rm>div{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:14px;max-height:92vh;overflow:auto}
@@ -21,11 +24,11 @@ label{display:block;margin:8px 0 2px;font-size:12px;color:#555}label.ck{display:
 #rel{display:none;position:fixed;inset:0;background:#fff;overflow:auto;padding:16px;z-index:10}#rel table{width:100%;border-collapse:collapse;margin:4px 0 12px}#rel td,#rel th{border:1px solid #bbb;padding:4px 6px;text-align:left;font-size:12px}#rel h3{margin:12px 0 0;padding:4px 8px;font-size:14px}#rel tr.off{opacity:.3;text-decoration:line-through}
 @media print{body>*:not(#rel){display:none!important}#rel{display:block;position:static;padding:0}.np{display:none}#rel tr.off{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<header><h1>Controle de Clientes — CTR</h1><button id="bo" title="Inverter a ordem">⇅</button><button id="bn">+ Novo</button><button id="br">Relatório</button><button id="bs">⚙</button><span id="st"></span><input id="q" type="search" name="busca" autocomplete="off" placeholder="Buscar cliente…"></header>
+<header><h1>Controle de Clientes — CTR</h1><button id="bo" title="Inverter a ordem">⇅</button><button id="bn">+ Novo</button><button id="bw">Semana</button><button id="br">Relatório</button><button id="bs">⚙</button><span id="st"></span><input id="q" type="search" name="busca" autocomplete="off" placeholder="Buscar cliente…"></header>
 <div id="kpi"></div><div id="list"></div>
-<div id="m"><div><h3 id="mt">Serviço</h3><label>Cliente</label><input id="f0"><label>Processo</label><select id="f1"></select><label>Status do serviço</label><select id="f2"></select><label>Urgência / Atenção</label><select id="f3"></select><label>Observação</label><textarea id="f4" rows="3"></textarea><button class="b2" id="ms">Salvar</button><button class="b4" id="md">Excluir</button><button class="b3" id="mc">Cancelar</button></div></div>
+<div id="m"><div><h3 id="mt">Serviço</h3><label>Cliente</label><input id="f0"><label>Processo</label><select id="f1"></select><label>Status do serviço</label><select id="f2"></select><label>Urgência / Atenção</label><select id="f3"></select><label>Dia de trabalho</label><select id="f5"></select><label>Observação</label><textarea id="f4" rows="3"></textarea><button class="b2" id="ms">Salvar</button><button class="b4" id="md">Excluir</button><button class="b3" id="mc">Cancelar</button></div></div>
 <div id="cf"><div><h3>Conexão</h3><label>Endereço do Google (URL do app da web)</label><input id="u" autocomplete="off"><label>Senha</label><input id="k" type="password" autocomplete="new-password"><button class="b2" id="cs">Salvar e conectar</button></div></div>
-<div id="rm"></div><div id="rel"></div>
+<div id="wk"><div class="wh"><b>Plano da semana (ter a qui)</b><button id="wd">Distribuir</button><button id="wx">Fechar</button></div><div id="wt"></div><div id="wl"></div></div><div id="rm"></div><div id="rel"></div>
 <script>
 const DEF={url:"https://script.google.com/macros/s/AKfycbwyAOTQ9coXbb7PHliqxkS2v7Ja5w0qv5B8NWZNBO4ktkgT984ViNm_CDG7horjl78A/exec",key:"frocha1218"};
 const P=["","AUTORIZAÇÃO DE COMPRA","CR","CR RENOVAÇÃO","CRAF","CRAF RENOVAÇÃO","GUIA DE TRÁFEGO","TRANSFERÊNCIA SINARM-CAC","TRANSFERÊNCIA POSSE","POSSE","PORTE","MUDANÇA DE ENDEREÇO","MUDANÇA DE ENDEREÇO POSSE"],S=["","PROTOCOLAR","ANÁLISE","DEFERIDO","INDEFERIDO"],U=["","ATENÇÃO","URGÊNCIA"];
@@ -39,20 +42,21 @@ const opt=(L,x)=>L.map(o=>`<option${o==x?" selected":""}>${o}</option>`).join(""
 const $=id=>document.getElementById(id),show=(id,on)=>$(id).style.display=on?"flex":"none",nm=(a,b)=>a.cliente.localeCompare(b.cliente);
 function cache(){LS.ctr_cache=JSON.stringify(D)}
 async function call(b){const r=await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,...b})}),j=await r.json();if(j.error)throw j.error;return j}
-async function load(){st.textContent="Carregando…";try{const r=await fetch(cfg.url+"?key="+encodeURIComponent(cfg.key)),j=await r.json();if(j.error)throw j.error;D=j.rows;cache();st.textContent="Sincronizado ✓ — "+D.length+" serviços"+(D.length?"":" (planilha vazia: confira a aba Clientes)")}catch(e){st.textContent="⚠ Sem conexão — mostrando a última cópia ("+e+")"}R()}
+async function load(){st.textContent="Carregando…";try{const r=await fetch(cfg.url+"?key="+encodeURIComponent(cfg.key)),j=await r.json();if(j.error)throw j.error;D=j.rows.map(v=>({dia:"",feito:"",...v}));cache();st.textContent="Sincronizado ✓ — "+D.length+" serviços"+(D.length?"":" (planilha vazia: confira a aba Clientes)")}catch(e){st.textContent="⚠ Sem conexão — mostrando a última cópia ("+e+")"}R()}
 async function send(b){cache();R();st.textContent="Salvando…";try{await call(b);st.textContent="Salvo ✓"}catch(e){st.textContent="⚠ Não salvou ("+e+")"}}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),wk0=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)},done=v=>(v.feito||"")>=wk0();
+const row=v=>{const c=CO[sec(v)],dn=done(v);return `<div class="c${dn?" dn":""}" style="border-left-color:${c};background:${c}2e" data-id="${v.id}"><div class="t"><b>${esc(v.cliente)}</b><span>${esc(v.processo)||"<i>sem processo</i>"}${v.obs?" · <em>"+esc(v.obs)+"</em>":""}${v.dia?" · <u>"+v.dia+"</u>":""}${v.feito?" · visto "+v.feito.slice(8)+"/"+v.feito.slice(5,7):""}</span></div><div class="s"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="d">${dn?"✓":"○"}</button><button class="e">✎</button></div></div>`};
 function R(){const n=k=>D.filter(v=>sec(v)==k).length;
  kpi.innerHTML=SC.map(k=>`<div class="k${F==k?" on":""}" data-f="${k}" style="background:${CO[k]}">${k}<b>${n(k)}</b></div>`).join("")+`<div class="k" style="background:#DCE6F1" data-f="">TOTAL<b>${D.length}</b></div>`;
- list.innerHTML=D.filter(v=>(!F||sec(v)==F)&&(!Q||v.cliente.toLowerCase().includes(Q))).sort((a,b)=>(INV?-1:1)*(ord(a)-ord(b))||nm(a,b)).map(v=>{const c=CO[sec(v)];
- return `<div class="c" style="border-left-color:${c};background:${c}2e" data-id="${v.id}"><div class="t"><b>${esc(v.cliente)}</b><span>${esc(v.processo)||"<i>sem processo</i>"}${v.obs?" · <em>"+esc(v.obs)+"</em>":""}</span></div><div class="s"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="e">✎</button></div></div>`}).join("")||"<p style='padding:12px'>Nada por aqui. <a href='#' onclick='clr();return false'>Limpar filtros</a></p>"}
+ list.innerHTML=D.filter(v=>(!F||sec(v)==F)&&(!Q||v.cliente.toLowerCase().includes(Q))).sort((a,b)=>(INV?-1:1)*(ord(a)-ord(b))||nm(a,b)).map(row).join("")||"<p style='padding:12px'>Nada por aqui. <a href='#' onclick='clr();return false'>Limpar filtros</a></p>";W()}
 function clr(){F=null;Q="";q.value="";R()}
 kpi.onclick=e=>{const k=e.target.closest(".k");if(k){F=k.dataset.f&&F!=k.dataset.f?k.dataset.f:null;R()}};
 q.oninput=()=>{Q=q.value.toLowerCase();R()};bo.onclick=()=>{INV=!INV;LS.ctr_inv=INV?1:0;R()};
 list.onchange=e=>{const v=D.find(x=>x.id==e.target.closest(".c").dataset.id);v[e.target.dataset.k]=e.target.value;send({action:"save",row:v})};
-list.onclick=e=>{if(e.target.classList.contains("e"))edit(e.target.closest(".c").dataset.id)};
-function edit(id){cur=id?D.find(x=>x.id==id):{id:Date.now().toString(36),cliente:"",processo:"",status:"",urgencia:"",obs:""};mt.textContent=id?"Editar serviço":"Novo serviço";f0.value=cur.cliente;f1.innerHTML=opt(P,cur.processo);f2.innerHTML=opt(S,cur.status);f3.innerHTML=opt(U,cur.urgencia);f4.value=cur.obs;md.style.display=id?"block":"none";show("m",1)}
+list.onclick=e=>{const t=e.target,c=t.closest(".c");if(!c)return;const v=D.find(x=>x.id==c.dataset.id);if(t.classList.contains("e"))edit(v.id);else if(t.classList.contains("d")){v.feito=v.feito==iso(new Date())?"":iso(new Date());send({action:"save",row:v})}};wl.onchange=list.onchange;wl.onclick=list.onclick;
+function edit(id){cur=id?D.find(x=>x.id==id):{id:Date.now().toString(36),cliente:"",processo:"",status:"",urgencia:"",obs:"",dia:"",feito:""};mt.textContent=id?"Editar serviço":"Novo serviço";f0.value=cur.cliente;f1.innerHTML=opt(P,cur.processo);f2.innerHTML=opt(S,cur.status);f3.innerHTML=opt(U,cur.urgencia);f4.value=cur.obs;f5.innerHTML=opt(['','TER','QUA','QUI'],cur.dia);md.style.display=id?"block":"none";show("m",1)}
 bn.onclick=()=>edit();mc.onclick=()=>show("m",0);
-ms.onclick=()=>{if(!f0.value.trim()){f0.focus();return}Object.assign(cur,{cliente:f0.value.trim(),processo:f1.value,status:f2.value,urgencia:f3.value,obs:f4.value.trim()});if(!D.includes(cur))D.push(cur);show("m",0);send({action:"save",row:cur})};
+ms.onclick=()=>{if(!f0.value.trim()){f0.focus();return}Object.assign(cur,{cliente:f0.value.trim(),processo:f1.value,status:f2.value,urgencia:f3.value,dia:f5.value,obs:f4.value.trim()});if(!D.includes(cur))D.push(cur);show("m",0);send({action:"save",row:cur})};
 md.onclick=()=>{if(!confirm("Excluir "+cur.cliente+"?"))return;D=D.filter(x=>x!=cur);show("m",0);send({action:"delete",id:cur.id})};
 bs.onclick=()=>{u.value=cfg.url||"";k.value=cfg.key||"";show("cf",1)};
 cs.onclick=()=>{cfg={url:u.value.trim(),key:k.value};LS.ctr_cfg=JSON.stringify(cfg);show("cf",0);load()};
@@ -63,5 +67,18 @@ function gen(){const ss=[...rm.querySelectorAll("[data-s]:checked")].map(x=>x.da
  show("rm",0);rel.innerHTML=x;rel.style.display="block"}
 function shr(){let t="*RELATÓRIO CTR — "+new Date().toLocaleDateString("pt-BR")+"*\n";rel.querySelectorAll("h3").forEach(h=>{const R=[...h.nextElementSibling.querySelectorAll("tr:not(.off)")].slice(1);if(R.length)t+=`\n*${h.dataset.t}* (${R.length})\n`+R.map(r=>"• "+[...r.cells].slice(1).map(c=>c.textContent).filter(Boolean).join(" — ")).join("\n")+"\n"});
  navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(t).then(()=>alert("Texto copiado. Cole no WhatsApp."))}
+let WD=null;const TD=["TER","QUA","QUI"];
+function W(){if(wk.style.display!="flex")return;WD=WD||TD[(new Date().getDay()+6)%7-1]||"TER";
+ wt.innerHTML=TD.map(t=>{const a=D.filter(v=>v.dia==t);return `<button class="${t==WD?"on":""}" data-d="${t}">${t} ${a.filter(done).length}/${a.length}</button>`}).join("");
+ const L=D.filter(v=>v.dia==WD).sort((a,b)=>done(a)-done(b)||ord(b)-ord(a)||nm(a,b));
+ wl.innerHTML=L.map(row).join("")||"<p style='padding:12px'>Nada neste dia. Toque em Distribuir para dividir os serviços ativos entre terça, quarta e quinta.</p>"}
+wt.onclick=e=>{const b=e.target.closest("[data-d]");if(b){WD=b.dataset.d;W()}};
+bw.onclick=()=>{show("wk",1);W()};wx.onclick=()=>show("wk",0);
+wd.onclick=()=>{if(!confirm("Dividir os serviços ativos entre terça, quarta e quinta? Os já feitos esta semana ficam como estão."))return;
+ const act=D.filter(v=>sec(v)!="DEFERIDO"&&sec(v)!="SEM STATUS"),cnt={TER:0,QUA:0,QUI:0},ch=[];
+ act.filter(done).forEach(v=>{if(cnt[v.dia]!=null)cnt[v.dia]++});
+ act.filter(v=>!done(v)).sort((a,b)=>ord(b)-ord(a)||nm(a,b)).forEach(v=>{const d=TD.reduce((a,b)=>cnt[b]<cnt[a]?b:a);cnt[d]++;if(v.dia!=d){v.dia=d;ch.push(v)}});
+ D.filter(v=>sec(v)=="DEFERIDO"&&v.dia).forEach(v=>{v.dia="";ch.push(v)});
+ if(ch.length)send({action:"bulk",rows:ch})};
 R();load();
 </script></body></html>
