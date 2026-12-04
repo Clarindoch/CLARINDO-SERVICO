@@ -24,7 +24,7 @@ label{display:block;margin:8px 0 2px;font-size:12px;color:#555}label.ck{display:
 #rel{display:none;position:fixed;inset:0;background:#fff;overflow:auto;padding:16px;z-index:10}#rel table{width:100%;border-collapse:collapse;margin:4px 0 12px}#rel td,#rel th{border:1px solid #bbb;padding:4px 6px;text-align:left;font-size:12px}#rel h3{margin:12px 0 0;padding:4px 8px;font-size:14px}#rel tr.off{opacity:.3;text-decoration:line-through}
 @media print{body>*:not(#rel){display:none!important}#rel{display:block;position:static;padding:0}.np{display:none}#rel tr.off{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<header><h1>Controle de Clientes — CTR</h1><button id="bo" title="Inverter a ordem">⇅</button><button id="bn">+ Novo</button><button id="bw">Semana</button><button id="br">Relatório</button><button id="bs">⚙</button><span id="st"></span><input id="q" type="search" name="busca" autocomplete="off" placeholder="Buscar cliente…"></header>
+<header><h1>Controle de Clientes — CTR</h1><button id="bo" title="Inverter a ordem">⇅</button><button id="bn">+ Novo</button><button id="bh"></button><button id="bw">Semana</button><button id="br">Relatório</button><button id="bs">⚙</button><span id="st"></span><input id="q" type="search" name="busca" autocomplete="off" placeholder="Buscar cliente…"></header>
 <div id="kpi"></div><div id="list"></div>
 <div id="m"><div><h3 id="mt">Serviço</h3><label>Cliente</label><input id="f0"><label>Processo</label><select id="f1"></select><label>Status do serviço</label><select id="f2"></select><label>Urgência / Atenção</label><select id="f3"></select><label>Dia de trabalho</label><select id="f5"></select><label>Observação</label><textarea id="f4" rows="3"></textarea><button class="b2" id="ms">Salvar</button><button class="b4" id="md">Excluir</button><button class="b3" id="mc">Cancelar</button></div></div>
 <div id="cf"><div><h3>Conexão</h3><label>Endereço do Google (URL do app da web)</label><input id="u" autocomplete="off"><label>Senha</label><input id="k" type="password" autocomplete="new-password"><button class="b2" id="cs">Salvar e conectar</button></div></div>
@@ -34,7 +34,7 @@ const DEF={url:"https://script.google.com/macros/s/AKfycbwyAOTQ9coXbb7PHliqxkS2v
 const P=["","AUTORIZAÇÃO DE COMPRA","CR","CR RENOVAÇÃO","CRAF","CRAF RENOVAÇÃO","GUIA DE TRÁFEGO","TRANSFERÊNCIA SINARM-CAC","TRANSFERÊNCIA POSSE","POSSE","PORTE","MUDANÇA DE ENDEREÇO","MUDANÇA DE ENDEREÇO POSSE"],S=["","PROTOCOLAR","ANÁLISE","DEFERIDO","INDEFERIDO"],U=["","ATENÇÃO","URGÊNCIA"];
 const SC=["URGÊNCIA","ATENÇÃO","INDEFERIDO","ANÁLISE","PROTOCOLADO","SEM STATUS","DEFERIDO"],CO={"URGÊNCIA":"#FF7C80","ATENÇÃO":"#C9A7E8",INDEFERIDO:"#F4A460","ANÁLISE":"#FFE699",PROTOCOLADO:"#BFBFBF","SEM STATUS":"#B8C2CE",DEFERIDO:"#A9D08E"};
 const RK={DEFERIDO:1,INDEFERIDO:2,"ANÁLISE":3,PROTOCOLAR:4},LS=localStorage;
-let D=JSON.parse(LS.ctr_cache||"[]"),F=null,Q="",INV=LS.ctr_inv=="1",cfg=Object.assign({},DEF,JSON.parse(LS.ctr_cfg||"{}")),cur=null;
+let D=JSON.parse(LS.ctr_cache||"[]"),F=null,Q="",HID=LS.ctr_hid=="1",INV=LS.ctr_inv=="1",cfg=Object.assign({},DEF,JSON.parse(LS.ctr_cfg||"{}")),cur=null;
 const sec=v=>v.urgencia=="URGÊNCIA"?"URGÊNCIA":v.urgencia=="ATENÇÃO"?"ATENÇÃO":v.status=="INDEFERIDO"?"INDEFERIDO":v.status=="ANÁLISE"?"ANÁLISE":v.status=="PROTOCOLAR"?"PROTOCOLADO":v.status=="DEFERIDO"?"DEFERIDO":"SEM STATUS";
 const ord=v=>(v.urgencia=="URGÊNCIA"?20:v.urgencia=="ATENÇÃO"?10:0)+(RK[v.status]||5);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -44,19 +44,19 @@ function cache(){LS.ctr_cache=JSON.stringify(D)}
 async function call(b){const r=await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,...b})}),j=await r.json();if(j.error)throw j.error;return j}
 async function load(){st.textContent="Carregando…";try{const r=await fetch(cfg.url+"?key="+encodeURIComponent(cfg.key)),j=await r.json();if(j.error)throw j.error;D=j.rows.map(v=>({dia:"",feito:"",...v}));cache();st.textContent="Sincronizado ✓ — "+D.length+" serviços"+(D.length?"":" (planilha vazia: confira a aba Clientes)")}catch(e){st.textContent="⚠ Sem conexão — mostrando a última cópia ("+e+")"}R()}
 async function send(b){cache();R();st.textContent="Salvando…";try{await call(b);st.textContent="Salvo ✓"}catch(e){st.textContent="⚠ Não salvou ("+e+")"}}
-const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),wk0=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)},done=v=>(v.feito||"")>=wk0();
-const row=v=>{const c=CO[sec(v)],dn=done(v);return `<div class="c${dn?" dn":""}" style="border-left-color:${c};background:${c}2e" data-id="${v.id}"><div class="t"><b>${esc(v.cliente)}</b><span>${esc(v.processo)||"<i>sem processo</i>"}${v.obs?" · <em>"+esc(v.obs)+"</em>":""}${v.dia?" · <u>"+v.dia+"</u>":""}${v.feito?" · visto "+v.feito.slice(8)+"/"+v.feito.slice(5,7):""}</span></div><div class="s"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="d">${dn?"✓":"○"}</button><button class="e">✎</button></div></div>`};
-function R(){const n=k=>D.filter(v=>sec(v)==k).length;
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),PR={"URGÊNCIA":7,"ATENÇÃO":7,INDEFERIDO:7,"ANÁLISE":15,PROTOCOLADO:15,"SEM STATUS":7,DEFERIDO:30},dm=s=>s.slice(8)+"/"+s.slice(5,7),due=v=>{if(!v.feito)return"";const d=new Date(v.feito+"T12:00:00");d.setDate(d.getDate()+PR[sec(v)]);return iso(d)},done=v=>due(v)>iso(new Date());
+const row=v=>{const c=CO[sec(v)],dn=done(v);return `<div class="c${dn?" dn":""}" style="border-left-color:${c};background:${c}2e" data-id="${v.id}"><div class="t"><b>${esc(v.cliente)}</b><span>${esc(v.processo)||"<i>sem processo</i>"}${v.obs?" · <em>"+esc(v.obs)+"</em>":""}${v.dia?" · <u>"+v.dia+"</u>":""}${v.feito?" · visto "+dm(v.feito)+" · volta "+dm(due(v)):""}</span></div><div class="s"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="d">${dn?"✓":"○"}</button><button class="e">✎</button></div></div>`};
+function R(){bh.textContent=HID?"Mostrar vistos":"Ocultar vistos";const n=k=>D.filter(v=>sec(v)==k).length;
  kpi.innerHTML=SC.map(k=>`<div class="k${F==k?" on":""}" data-f="${k}" style="background:${CO[k]}">${k}<b>${n(k)}</b></div>`).join("")+`<div class="k" style="background:#DCE6F1" data-f="">TOTAL<b>${D.length}</b></div>`;
- list.innerHTML=D.filter(v=>(!F||sec(v)==F)&&(!Q||v.cliente.toLowerCase().includes(Q))).sort((a,b)=>(INV?-1:1)*(ord(a)-ord(b))||nm(a,b)).map(row).join("")||"<p style='padding:12px'>Nada por aqui. <a href='#' onclick='clr();return false'>Limpar filtros</a></p>";W()}
+ list.innerHTML=D.filter(v=>!(HID&&done(v))&&(!F||sec(v)==F)&&(!Q||v.cliente.toLowerCase().includes(Q))).sort((a,b)=>done(a)-done(b)||(INV?-1:1)*(ord(a)-ord(b))||nm(a,b)).map(row).join("")||"<p style='padding:12px'>Nada por aqui. <a href='#' onclick='clr();return false'>Limpar filtros</a></p>";W()}
 function clr(){F=null;Q="";q.value="";R()}
 kpi.onclick=e=>{const k=e.target.closest(".k");if(k){F=k.dataset.f&&F!=k.dataset.f?k.dataset.f:null;R()}};
-q.oninput=()=>{Q=q.value.toLowerCase();R()};bo.onclick=()=>{INV=!INV;LS.ctr_inv=INV?1:0;R()};
-list.onchange=e=>{const v=D.find(x=>x.id==e.target.closest(".c").dataset.id);v[e.target.dataset.k]=e.target.value;send({action:"save",row:v})};
+q.oninput=()=>{Q=q.value.toLowerCase();R()};bh.onclick=()=>{HID=!HID;LS.ctr_hid=HID?1:0;R()};bo.onclick=()=>{INV=!INV;LS.ctr_inv=INV?1:0;R()};
+list.onchange=e=>{const v=D.find(x=>x.id==e.target.closest(".c").dataset.id);v[e.target.dataset.k]=e.target.value;v.feito=iso(new Date());send({action:"save",row:v})};
 list.onclick=e=>{const t=e.target,c=t.closest(".c");if(!c)return;const v=D.find(x=>x.id==c.dataset.id);if(t.classList.contains("e"))edit(v.id);else if(t.classList.contains("d")){v.feito=v.feito==iso(new Date())?"":iso(new Date());send({action:"save",row:v})}};wl.onchange=list.onchange;wl.onclick=list.onclick;
 function edit(id){cur=id?D.find(x=>x.id==id):{id:Date.now().toString(36),cliente:"",processo:"",status:"",urgencia:"",obs:"",dia:"",feito:""};mt.textContent=id?"Editar serviço":"Novo serviço";f0.value=cur.cliente;f1.innerHTML=opt(P,cur.processo);f2.innerHTML=opt(S,cur.status);f3.innerHTML=opt(U,cur.urgencia);f4.value=cur.obs;f5.innerHTML=opt(['','TER','QUA','QUI'],cur.dia);md.style.display=id?"block":"none";show("m",1)}
 bn.onclick=()=>edit();mc.onclick=()=>show("m",0);
-ms.onclick=()=>{if(!f0.value.trim()){f0.focus();return}Object.assign(cur,{cliente:f0.value.trim(),processo:f1.value,status:f2.value,urgencia:f3.value,dia:f5.value,obs:f4.value.trim()});if(!D.includes(cur))D.push(cur);show("m",0);send({action:"save",row:cur})};
+ms.onclick=()=>{if(!f0.value.trim()){f0.focus();return}Object.assign(cur,{cliente:f0.value.trim(),processo:f1.value,status:f2.value,urgencia:f3.value,dia:f5.value,feito:iso(new Date()),obs:f4.value.trim()});if(!D.includes(cur))D.push(cur);show("m",0);send({action:"save",row:cur})};
 md.onclick=()=>{if(!confirm("Excluir "+cur.cliente+"?"))return;D=D.filter(x=>x!=cur);show("m",0);send({action:"delete",id:cur.id})};
 bs.onclick=()=>{u.value=cfg.url||"";k.value=cfg.key||"";show("cf",1)};
 cs.onclick=()=>{cfg={url:u.value.trim(),key:k.value};LS.ctr_cfg=JSON.stringify(cfg);show("cf",0);load()};
@@ -74,7 +74,7 @@ function W(){if(wk.style.display!="flex")return;WD=WD||TD[(new Date().getDay()+6
  wl.innerHTML=L.map(row).join("")||"<p style='padding:12px'>Nada neste dia. Toque em Distribuir para dividir os serviços ativos entre terça, quarta e quinta.</p>"}
 wt.onclick=e=>{const b=e.target.closest("[data-d]");if(b){WD=b.dataset.d;W()}};
 bw.onclick=()=>{show("wk",1);W()};wx.onclick=()=>show("wk",0);
-wd.onclick=()=>{if(!confirm("Dividir os serviços ativos entre terça, quarta e quinta? Os já feitos esta semana ficam como estão."))return;
+wd.onclick=()=>{if(!confirm("Dividir os serviços ativos entre terça, quarta e quinta? Os já vistos dentro do prazo ficam como estão."))return;
  const act=D.filter(v=>sec(v)!="DEFERIDO"&&sec(v)!="SEM STATUS"),cnt={TER:0,QUA:0,QUI:0},ch=[];
  act.filter(done).forEach(v=>{if(cnt[v.dia]!=null)cnt[v.dia]++});
  act.filter(v=>!done(v)).sort((a,b)=>ord(b)-ord(a)||nm(a,b)).forEach(v=>{const d=TD.reduce((a,b)=>cnt[b]<cnt[a]?b:a);cnt[d]++;if(v.dia!=d){v.dia=d;ch.push(v)}});
