@@ -53,14 +53,14 @@ const $=id=>document.getElementById(id),show=(id,on)=>$(id).style.display=on?"fl
 const dg=s=>String(s||"").replace(/\D/g,""),nn=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\s+/g," ").trim(),fc=s=>{const d=dg(s);return d.length==11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4"):s};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),PR={"URGÊNCIA":4,"ATENÇÃO":7,INDEFERIDO:0,"ANÁLISE":15,PROTOCOLAR:7,"SEM STATUS":7,DEFERIDO:30},dm=s=>s.slice(8)+"/"+s.slice(5,7);
 const due=v=>{if(!v.feito)return"";const d=new Date(v.feito+"T12:00:00");d.setDate(d.getDate()+PR[sec(v)]);return iso(d)},done=v=>PR[sec(v)]?due(v)>iso(new Date()):v.feito==iso(new Date()),base=()=>D.filter(v=>!PF||v.processo==PF);
-function G(A){const nc={};A.forEach(v=>{if(dg(v.cpf))nc[nn(v.cliente)]=dg(v.cpf)});const m=new Map();A.forEach(v=>{const k=dg(v.cpf)||nc[nn(v.cliente)]||nn(v.cliente);if(!m.has(k))m.set(k,{k,rows:[]});m.get(k).rows.push(v)});return[...m.values()]}
+function G(A){const nc={};A.forEach(v=>{if(dg(v.cpf))nc[nn(v.cliente)]=dg(v.cpf)});const m=new Map();A.forEach(v=>{const k=nn(v.cliente)+"|"+(dg(v.cpf)||nc[nn(v.cliente)]||"");if(!m.has(k))m.set(k,{k,rows:[]});m.get(k).rows.push(v)});return[...m.values()]}
 const info=c=>({nome:c.rows[0].cliente,cpf:(c.rows.find(v=>v.cpf)||{}).cpf||"",num:(c.rows.find(v=>v.num!==""&&v.num!=null)||{}).num??""});
 function cache(){LS.ctr_cache=JSON.stringify(D)}
 async function call(b){const r=await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,...b})}),j=await r.json();if(j.error)throw j.error;return j}
 async function load(){st.textContent="Carregando…";try{const r=await fetch(cfg.url+"?key="+encodeURIComponent(cfg.key)),j=await r.json();if(j.error)throw j.error;D=j.rows.map(v=>({dia:"",feito:"",cpf:"",num:"",...v}));cache();st.textContent="Sincronizado ✓ — "+D.length+" serviços, "+G(D).length+" clientes"}catch(e){st.textContent="⚠ Sem conexão — mostrando a última cópia ("+e+")"}R()}
 async function send(b){cache();R();st.textContent="Salvando…";try{await call(b);st.textContent="Salvo ✓"}catch(e){st.textContent="⚠ Não salvou ("+e+")"}}
 const row=(v,fl)=>{const c=CO[sec(v)],dn=done(v),ex=((v.obs?" · <em>"+esc(v.obs)+"</em>":"")+(v.dia?" · <u>"+v.dia+"</u>":"")+(v.feito?" · visto "+dm(v.feito)+(PR[sec(v)]?" · volta "+dm(due(v)):""):"")).replace(/^ · /,"");
- return `<div class="c${dn?" dn":""}${fl?" fl":""}" style="border-left-color:${c};background:${c}2e" data-id="${v.id}"><div class="t"><b>${esc(fl?v.cliente:v.processo||"Sem processo")}</b><span>${fl?(esc(v.processo)||"<i>sem processo</i>")+(ex?" · ":""):""}${ex}</span></div><div class="s"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="d">${dn?"✓":"○"}</button><button class="e">✎</button></div></div>`};
+ return `<div class="c${dn?" dn":""}${fl?" fl":""}" style="border-left-color:${c};background:${c}2e" data-ix="${D.indexOf(v)}"><div class="t"><b>${esc(fl?v.cliente:v.processo||"Sem processo")}</b><span>${fl?(esc(v.processo)||"<i>sem processo</i>")+(ex?" · ":""):""}${ex}</span></div><div class="s"><select data-k="status">${opt(S,v.status)}</select><select data-k="urgencia">${opt(U,v.urgencia)}</select><button class="d">${dn?"✓":"○"}</button><button class="e">✎</button></div></div>`};
 function R(){bh.textContent=HID?"Mostrar vistos":"Ocultar vistos";bo.textContent=["Ordem: Nº","Prioridade ▲","Prioridade ▼"][MS];
  pf.innerHTML="<option value=''>Todos os tipos de serviço</option>"+P.slice(1).map(p=>`<option${p==PF?" selected":""}>${p}</option>`).join("");
  const b=base(),n=k=>b.filter(v=>sec(v)==k).length,qn=nn(Q),qd=dg(Q);
@@ -73,10 +73,10 @@ function clr(){F=null;Q="";PF="";q.value="";R()}
 kpi.onclick=e=>{const k=e.target.closest(".k");if(k){F=k.dataset.f&&F!=k.dataset.f?k.dataset.f:null;R()}};
 q.oninput=()=>{Q=q.value.toLowerCase();R()};pf.onchange=()=>{PF=pf.value;R()};bl.onclick=load;
 bo.onclick=()=>{MS=(MS+1)%3;LS.ctr_ms=MS;R()};bh.onclick=()=>{HID=!HID;LS.ctr_hid=HID?1:0;R()};
-list.onchange=e=>{const v=D.find(x=>x.id==e.target.closest(".c").dataset.id);v[e.target.dataset.k]=e.target.value;v.feito=iso(new Date());send({action:"save",row:v})};
+list.onchange=e=>{const v=D[e.target.closest(".c").dataset.ix];v[e.target.dataset.k]=e.target.value;v.feito=iso(new Date());send({action:"save",row:v})};
 list.onclick=e=>{const t=e.target,a=t.dataset.a,cl=t.closest(".cl"),c=t.closest(".c");
  if(a&&cl){if(a=="fk"){PK=cl.dataset.k;SK.delete(PK);show("fo",1);Fz();return}openM(null,G(D).find(x=>x.k==cl.dataset.k),a=="ec");return}
- if(!c)return;const v=D.find(x=>x.id==c.dataset.id);
+ if(!c)return;const v=D[c.dataset.ix];
  if(t.classList.contains("e"))openM(v,G(D).find(g=>g.rows.includes(v)),false);
  else if(t.classList.contains("d")){v.feito=v.feito==iso(new Date())?"":iso(new Date());send({action:"save",row:v})}};
 wl.onchange=list.onchange;wl.onclick=list.onclick;
